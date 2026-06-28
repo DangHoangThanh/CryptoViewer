@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.hoangthanh.cryptoviewer.data.model.CoinMarket
@@ -44,7 +45,7 @@ fun CoinListItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Coin logo
@@ -52,24 +53,26 @@ fun CoinListItem(
             model = coin.image,
             contentDescription = coin.name,
             modifier = Modifier
-                .size(40.dp)
+                .size(44.dp)
                 .clip(CircleShape),
             contentScale = ContentScale.Crop
         )
 
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(16.dp))
 
         // Name + rank
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = coin.name,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = "${coin.symbol.uppercase()} · #${coin.marketCapRank ?: "—"}",
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -81,19 +84,19 @@ fun CoinListItem(
                 isPositive = isPositive,
                 lineColor = priceColor,
                 modifier = Modifier
-                    .size(width = 52.dp, height = 28.dp)
-                    .padding(horizontal = 4.dp)
+                    .size(width = 64.dp, height = 32.dp)
+                    .padding(horizontal = 8.dp)
             )
         }
 
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(12.dp))
 
         // Price + change badge
         Column(horizontalAlignment = Alignment.End) {
             Text(
                 text = formatPrice(coin.currentPrice),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Surface(
@@ -102,9 +105,9 @@ fun CoinListItem(
             ) {
                 Text(
                     text = "${if (isPositive) "+" else ""}${"%.2f".format(change)}%",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelMedium,
                     color = priceColor,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
                 )
             }
         }

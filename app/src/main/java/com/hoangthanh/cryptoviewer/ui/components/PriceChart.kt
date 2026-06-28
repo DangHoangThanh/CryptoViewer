@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -61,7 +60,7 @@ fun PriceChart(
                 AnimatedLineChart(
                     points = chartState.points,
                     lineColor = lineColor,
-                    modifier = Modifier.fillMaxSize().padding(bottom = 20.dp)
+                    modifier = Modifier.fillMaxSize()
                 )
             }
         }
@@ -87,37 +86,68 @@ private fun AnimatedLineChart(
     val gridColor = MaterialTheme.colorScheme.outlineVariant
 
     Canvas(modifier = modifier) {
-        val paddingLeft  = 52f
-        val paddingRight = 8f
-        val paddingTop   = 8f
-        val paddingBot   = 0f
+        val leftOffset   = 50.dp.toPx()
+        val rightOffset  = 16.dp.toPx()
+        val topOffset    = 8.dp.toPx()
+        val bottomOffset = 32.dp.toPx()
 
-        val w = size.width - paddingLeft - paddingRight
-        val h = size.height - paddingTop - paddingBot
+        val w = size.width - leftOffset - rightOffset
+        val h = size.height - topOffset - bottomOffset
 
         val minP = points.minOf { it.price }
         val maxP = points.maxOf { it.price }
         val range = (maxP - minP).coerceAtLeast(0.0001f)
 
-        fun xOf(i: Int) = paddingLeft + (i.toFloat() / (points.size - 1)) * w
-        fun yOf(p: Float) = paddingTop + h - ((p - minP) / range) * h
+        fun xOf(i: Int) = leftOffset + (i.toFloat() / (points.size - 1)) * w
+        fun yOf(p: Float) = topOffset + h - ((p - minP) / range) * h
 
-        // Grid lines
+        // Horizontal Grid lines (Y-axis)
         for (i in 0..3) {
-            val y = paddingTop + (i.toFloat() / 3) * h
+            val y = topOffset + (i.toFloat() / 3) * h
             drawLine(
                 color = gridColor,
-                start = Offset(paddingLeft, y),
-                end = Offset(size.width - paddingRight, y),
+                start = Offset(leftOffset, y),
+                end = Offset(size.width - rightOffset, y),
                 strokeWidth = 0.5.dp.toPx()
             )
             val price = maxP - (i.toFloat() / 3) * range
             val label = formatPrice(price)
             val measured = textMeasurer.measure(
                 label,
-                style = TextStyle(fontSize = 9.sp, color = labelColor)
+                style = TextStyle(fontSize = 10.sp, color = labelColor)
             )
-            drawText(measured, topLeft = Offset(0f, y - measured.size.height / 2f))
+            // Position text relative to the grid line, ensuring it stays within leftOffset
+            drawText(
+                measured, 
+                topLeft = Offset(leftOffset - measured.size.width - 8.dp.toPx(), y - measured.size.height / 2f)
+            )
+        }
+
+        // Vertical Grid lines & X-axis Labels
+        val verticalSteps = 4
+        val fmt = SimpleDateFormat("MM/dd", Locale.getDefault())
+        for (i in 0 until verticalSteps) {
+            val fraction = i.toFloat() / (verticalSteps - 1)
+            val x = leftOffset + fraction * w
+            
+            // Fainter vertical grid lines
+            drawLine(
+                color = gridColor.copy(alpha = 0.3f),
+                start = Offset(x, topOffset),
+                end = Offset(x, topOffset + h),
+                strokeWidth = 0.5.dp.toPx()
+            )
+
+            // Date labels
+            val pointIndex = (fraction * (points.size - 1)).toInt()
+            if (pointIndex in points.indices) {
+                val label = fmt.format(Date(points[pointIndex].timestamp))
+                val measured = textMeasurer.measure(label, TextStyle(fontSize = 10.sp, color = labelColor))
+                drawText(
+                    measured,
+                    topLeft = Offset(x - measured.size.width / 2f, topOffset + h + 8.dp.toPx())
+                )
+            }
         }
 
         val count = (points.size * progress.value).toInt().coerceAtLeast(2)
@@ -130,16 +160,16 @@ private fun AnimatedLineChart(
                 val cx = (xOf(i - 1) + xOf(i)) / 2f
                 cubicTo(cx, yOf(visible[i - 1].price), cx, yOf(visible[i].price), xOf(i), yOf(visible[i].price))
             }
-            lineTo(xOf(visible.size - 1), paddingTop + h)
-            lineTo(xOf(0), paddingTop + h)
+            lineTo(xOf(visible.size - 1), topOffset + h)
+            lineTo(xOf(0), topOffset + h)
             close()
         }
         drawPath(
             path = fillPath,
             brush = Brush.verticalGradient(
                 colors = listOf(lineColor.copy(alpha = 0.2f), Color.Transparent),
-                startY = paddingTop,
-                endY = paddingTop + h
+                startY = topOffset,
+                endY = topOffset + h
             )
         )
 
@@ -158,19 +188,6 @@ private fun AnimatedLineChart(
         val lastY = yOf(visible.last().price)
         drawCircle(Color.White, 5.dp.toPx(), Offset(lastX, lastY))
         drawCircle(lineColor, 3.5.dp.toPx(), Offset(lastX, lastY))
-
-        // X-axis date labels
-        if (visible.isNotEmpty()) {
-            val fmt = SimpleDateFormat("MM/dd", Locale.getDefault())
-            val startLabel = fmt.format(Date(visible.first().timestamp))
-            val endLabel = fmt.format(Date(visible.last().timestamp))
-
-            val startM = textMeasurer.measure(startLabel, TextStyle(fontSize = 9.sp, color = labelColor))
-            val endM = textMeasurer.measure(endLabel, TextStyle(fontSize = 9.sp, color = labelColor))
-
-            drawText(startM, topLeft = Offset(paddingLeft, size.height - startM.size.height))
-            drawText(endM, topLeft = Offset(size.width - paddingRight - endM.size.width, size.height - endM.size.height))
-        }
     }
 }
 
