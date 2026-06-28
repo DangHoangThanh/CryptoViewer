@@ -1,5 +1,6 @@
 package com.hoangthanh.cryptoviewer.data.network
 
+import com.hoangthanh.cryptoviewer.BuildConfig
 import com.hoangthanh.cryptoviewer.data.model.ChartResponse
 import com.hoangthanh.cryptoviewer.data.model.CoinDetail
 import com.hoangthanh.cryptoviewer.data.model.CoinMarket
@@ -57,7 +58,7 @@ object CoinGeckoClient {
     private const val BASE_URL = "https://api.coingecko.com/api/v3/"
 
     // Replace with your free Demo API key from coingecko.com
-    private const val API_KEY = "YOUR_COINGECKO_API_KEY"
+    private const val API_KEY = BuildConfig.COINGECKO_API_KEY
 
     private val loggingInterceptor = HttpLoggingInterceptor().apply {
         level = HttpLoggingInterceptor.Level.BASIC

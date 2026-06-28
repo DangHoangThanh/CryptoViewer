@@ -1,3 +1,6 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -15,6 +18,18 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        // 1. Read the local.properties file
+        val properties = Properties().apply {
+            val propertiesFile = rootProject.file("local.properties")
+            if (propertiesFile.exists()) {
+                load(FileInputStream(propertiesFile))
+            }
+        }
+
+        // 2. Fetch the key and inject it into BuildConfig
+        val apiKey = properties.getProperty("COINGECKO_API_KEY") ?: "\"\""
+        buildConfigField("String", "COINGECKO_API_KEY", apiKey)
     }
 
     buildTypes {
@@ -30,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
